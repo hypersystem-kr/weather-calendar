@@ -481,3 +481,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Re-trigger weather update (2026-12-14)
