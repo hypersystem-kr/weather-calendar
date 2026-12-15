@@ -28,17 +28,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        attempt: [1, 2, 3, 4, 5]
-
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+        attempt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
@@ -77,7 +74,7 @@ jobs:
 
       - name: Upload attempt report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: report-attempt-${{ matrix.attempt }}
           path: report/report-${{ matrix.attempt }}.json
@@ -85,7 +82,7 @@ jobs:
 
       - name: Upload result (only if API succeeded)
         if: steps.run_script.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: weather-ics-attempt-${{ matrix.attempt }}
           path: weather.ics
@@ -98,12 +95,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Download any successful attempt
         id: download
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           pattern: weather-ics-attempt-*
           path: attempts
@@ -111,7 +108,7 @@ jobs:
 
       - name: Download all attempt reports
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           pattern: report-attempt-*
           path: reports
@@ -164,7 +161,7 @@ jobs:
             cp attempts/weather.ics weather.ics
             echo "any_success=true" >> "$GITHUB_OUTPUT"
           else
-            echo "5번의 시도 모두 API 호출에 실패했습니다. 기존 weather.ics를 그대로 둡니다."
+            echo "모든 시도 API 호출에 실패했습니다. 기존 weather.ics를 그대로 둡니다."
             echo "any_success=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -188,5 +185,5 @@ jobs:
       - name: Fail job if every attempt failed
         if: steps.pick.outputs.any_success == 'false'
         run: |
-          echo "::error::5번의 병렬 시도 모두 API 호출에 실패해서 기존 캐시 데이터를 유지했습니다."
+          echo "::error::모든 병렬 시도 API 호출에 실패해서 기존 캐시 데이터를 유지했습니다."
           exit 1
