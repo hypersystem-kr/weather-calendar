@@ -484,3 +484,4 @@ if __name__ == "__main__":
 
 # Re-trigger weather update (2026-12-14)
 # Re-trigger scheduled weather update (2026-12-15)
+# Test updated workflow (2026-12-15)
